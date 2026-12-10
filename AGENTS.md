@@ -1,3 +1,48 @@
+# Oyun Dünyası — ajan talimatları
+
+Bu dosya projenin **tek ortak talimat kaynağıdır**. İki geliştirici iki farklı ajanla çalışıyor:
+Abdullah → Claude Code (`CLAUDE.md` bu dosyayı içe aktarır), Baran → Codex (bu dosyayı doğrudan okur).
+Kural, karar veya yapı değişirse **bu dosyayı güncelle**; `CLAUDE.md`'ye ayrı kural yazma. Böylece iki ajan hep aynı bilgiyle çalışır.
+
+## Proje özeti
+
+Mobil (Android + iOS) çoklu oyun platformu. Expo SDK 58, React Native, TypeScript, Expo Router, Zustand, Reanimated.
+Tek kod tabanı: platforma özel kod gerekirse `Platform.OS` veya `.ios.tsx` / `.android.tsx` dosyalarıyla, ayrı fork açmadan.
+Arayüz dili Türkçe; kod yorumları da Türkçe.
+
+## Klasör yapısı
+
+- `src/app/` — ekranlar (Expo Router). `(tabs)/` = Oyunlar, Lig, Profil sekmeleri; `oyun/[id].tsx` = ortak quiz ekranı; `sonuc.tsx` = sonuç ekranı.
+- `src/games/registry.ts` — oyun listesi. `src/games/questions.ts` — quiz oyunlarının soru üreticileri.
+- `src/store/progress.ts` — XP, seri, lig ve oyun istatistikleri (Zustand + AsyncStorage, yerel).
+- `src/lib/xp.ts` — XP/seviye hesapları. `src/lib/league.ts` — lig kuralları ve (şimdilik sahte) rakipler.
+- `src/components/` — ortak bileşenler (`ChunkyButton`, `ProgressBar`, `StatPill`, `Bouncy`, `Confetti`).
+- `src/theme.ts` — renkler, köşe yarıçapları, gölge. Renkleri doğrudan yazma, buradan al.
+- `src/data/` — statik veri (ülkeler, sorular).
+
+## Yeni oyun ekleme
+
+1. Quiz tipi oyunsa: `questions.ts` içindeki `QUESTION_MAKERS`'a üretici ekle, `registry.ts`'e satır ekle (`ready: true`). Ekran otomatik çalışır.
+2. Farklı mekanikli oyunsa: `src/app/oyun/<id>.tsx` ekranı yaz; bitişte `/sonuc`'a `id, xp, correct, total, combo, failed` parametreleriyle `router.replace` yap. XP'yi oyun ekranı değil sonuç ekranı (`finishGame`) kaydeder.
+
+## Ürün kuralları (kararlaştırıldı)
+
+- Duolingo benzeri sistem: XP, günlük seri, günlük hedef, seviye, haftalık lig (6 lig, 20 kişilik grup, ilk 5 çıkar / son 5 düşer).
+- Her oyun için ayrı skor tablosu + genel tablo.
+- Misafir olarak oynanabilir; kullanıcı adı profilden değişir.
+- Şimdilik her şey yerel. Supabase (giriş, gerçek lig, skor tabloları) sonra eklenecek; anahtarlar `.env` içinde, asla repoya girmez. XP hesabı sunucuya (Edge Function) taşınacak.
+- Tasarım çizgisi: renkli, iç açıcı, bol animasyon ve geri bildirim (titreşim, zıplayan öğeler, konfeti). Tok "ChunkyButton" stili, kalın yazı (800–900).
+
+## Ortak çalışma kuralları
+
+- Çalışmaya başlamadan `git pull`. Her iş kendi dalında (`ozellik/<kisa-ad>`), `main`'e pull request ile girer.
+- Aynı dosyalarda aynı anda çalışmamak için kimin neyle uğraştığını PR/issue'da belirt.
+- Bitirmeden önce `npx tsc --noEmit` ve `npx expo-doctor` çalıştır.
+- Paket kurulumu: `npm install --legacy-peer-deps` (bir peer uyuşmazlığı var).
+- Windows PowerShell 5.1 JSON dosyalarına BOM ekler; `app.json`/`package.json`'ı PowerShell `Set-Content` ile yazma.
+
+---
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
